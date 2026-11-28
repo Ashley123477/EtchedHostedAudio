@@ -1,0 +1,21 @@
+{
+  "etchedhostedaudio.config.title": "Etched Hosted Audio",
+  "etchedhostedaudio.config.prefixes": "HTTPS folder prefixes (comma-separated; end in /)",
+  "etchedhostedaudio.config.budget": "Cache limit (MiB)",
+  "etchedhostedaudio.config.loading": "Loading...",
+  "etchedhostedaudio.config.restart": "Restart Minecraft after saving changes.",
+  "etchedhostedaudio.config.save": "Save settings",
+  "etchedhostedaudio.config.clear": "Clear unused cached audio",
+  "etchedhostedaudio.config.confirm": "Remove unused downloads? Playing files and active transfers are kept. Removed tracks download again when next played.",
+  "etchedhostedaudio.config.usage": "%s files / %s MiB; %s pending downloads",
+  "etchedhostedaudio.config.state.enabled": "Caching enabled",
+  "etchedhostedaudio.config.state.disabled": "Caching disabled",
+  "etchedhostedaudio.config.state.error": "Check configuration",
+  "etchedhostedaudio.config.invalid": "Use up to 16 HTTPS folder prefixes and 100–16384 MiB.",
+  "etchedhostedaudio.config.loadFailed": "Could not load settings. Check the config file; saving replaces it.",
+  "etchedhostedaudio.config.ioFailed": "Could not finish. Check permissions or try again later.",
+  "etchedhostedaudio.config.saving": "Saving...",
+  "etchedhostedaudio.config.saved": "Saved. Restart Minecraft to apply settings.",
+  "etchedhostedaudio.config.clearing": "Clearing unused files...",
+  "etchedhostedaudio.config.cleared": "Removed %s entries. Playing audio and transfers were kept."
+}

@@ -1,0 +1,22 @@
+name: Playback or cache problem
+description: Report a reproducible Etched Hosted Audio issue without uploading music or private URLs.
+body:
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Minecraft, NeoForge, Etched, and Etched Hosted Audio versions.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction and expected result
+      description: Include file format/size, first download versus cached replay, and Config screen state. Prefer an original generated test tone.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant client log lines
+      description: Redact tokens, credentials, signed URLs and private addresses. Do not upload music, entire caches, worlds or packs.

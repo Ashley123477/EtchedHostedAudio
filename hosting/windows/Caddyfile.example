@@ -1,0 +1,18 @@
+# Template only: set these environment variables before starting Caddy.
+# ETCHED_AUDIO_DOMAIN: audio.your-domain.example (DNS must point to this machine)
+# ETCHED_AUDIO_ROOT: C:/EtchedAudio/files (dedicated audio-only folder)
+# Use a hostname distinct from the AMP administration panel.
+
+{$ETCHED_AUDIO_DOMAIN} {
+    @audio path /audio/*.mp3 /audio/*.ogg /audio/*.wav
+    handle @audio {
+        uri strip_prefix /audio
+        root * {$ETCHED_AUDIO_ROOT}
+        # Use a new filename when replacing a track so caches remain correct.
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+    }
+    handle {
+        respond "Not found" 404
+    }
+}

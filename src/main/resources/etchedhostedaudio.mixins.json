@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ashley.etchedhostedaudio.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["SoundSourceManagerMixin", "PlaybackDiagnosticMixin", "OnlinePlaybackMixin", "SoundCacheMixin", "SoundTrackerAccess", "SoundManagerAccess", "SoundEngineAccess", "AlbumPlaybackMixin", "AsyncStreamCloseMixin", "ChannelStreamOwnershipMixin"],
+  "injectors": {"defaultRequire": 1}
+}

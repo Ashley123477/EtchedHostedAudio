@@ -1,0 +1,234 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+    id 'com.gradleup.shadow' version '9.2.2'
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+sourceSets.main.resources {
+    srcDir('src/generated/resources')
+
+    exclude("**/*.bbmodel") // BlockBench project files
+    exclude("src/generated/**/.cache") // datagen cache files
+}
+
+repositories {
+    mavenCentral()
+}
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+if (project.hasProperty('smoke') || project.hasProperty('hostedSmoke') || project.hasProperty('serverSmoke') || project.hasProperty('playbackSmoke')) {
+    sourceSets {
+        smoke {
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+            runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+        }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/isolated-client')
+            if (project.hasProperty('hostedSmoke')) {
+                gameDirectory = file('run/isolated-hosted-client')
+                systemProperty 'etched.hostedSmoke', 'true'
+            }
+            if (project.hasProperty('playbackSmoke')) {
+                gameDirectory = file('run/isolated-playback-client')
+                systemProperty 'etched.playbackSmoke', 'true'
+            }
+            if (project.hasProperty('smoke')) {
+                systemProperty 'mixin.debug.export', 'true'
+            }
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            gameDirectory = file('run/isolated-server')
+            if (project.hasProperty('serverSmoke')) {
+                gameDirectory = file('run/isolated-hosted-server')
+                systemProperty 'etched.serverSmoke', 'true'
+            }
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            if (project.hasProperty('smoke') || project.hasProperty('hostedSmoke') || project.hasProperty('serverSmoke') || project.hasProperty('playbackSmoke')) sourceSet(sourceSets.smoke)
+        }
+    }
+}
+
+configurations {
+    decoder
+    implementation.extendsFrom decoder
+    runtimeClasspath.extendsFrom localRuntime
+    // Dev runs: put the AAC decoder on the game layer so the mod can load it (the release jar shades it instead).
+    additionalRuntimeClasspath.extendsFrom decoder
+}
+
+dependencies {
+    compileOnly files('libs/etched-5.1.0.jar')
+    compileOnly files('libs/jlayer-1.0.3.jar')
+    testImplementation files('libs/jlayer-1.0.3.jar')
+    testImplementation files('libs/etched-5.1.0.jar')
+    localRuntime files('libs/etched-5.1.0.jar')
+    testImplementation 'com.google.code.gson:gson:2.10.1'
+    if (project.hasProperty('decoderJar')) decoder files(project.property('decoderJar'))
+    else decoder 'com.tianscar.javasound:jaad:0.9.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+}
+
+tasks.named('test') { useJUnitPlatform() }
+tasks.register('liveCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.ashley.etchedhostedaudio.audio.LiveCheck'
+}
+java { withSourcesJar() }
+tasks.named('jar') { archiveClassifier = 'unbundled' }
+tasks.named('shadowJar') {
+    configurations = [project.configurations.decoder]
+    archiveClassifier = ''
+    relocate 'net.sourceforge.jaad', 'com.ashley.etchedhostedaudio.internal.jaad'
+    exclude 'META-INF/services/**'
+    from('LICENSE')
+    from('THIRD-PARTY-NOTICES.md') { into 'META-INF' }
+    from('licenses') { into 'META-INF/licenses'; exclude '*.jar' }
+}
+tasks.named('assemble') { dependsOn shadowJar }
+tasks.register('packagedCheck', JavaExec) {
+    dependsOn shadowJar, testClasses
+    classpath = files(tasks.named('shadowJar').flatMap { it.archiveFile }) + sourceSets.test.output
+    mainClass = 'com.ashley.etchedhostedaudio.audio.PackagedCheck'
+    def packagedJar = tasks.named('shadowJar').flatMap { it.archiveFile }
+    argumentProviders.add({ -> [packagedJar.get().asFile.absolutePath] } as org.gradle.process.CommandLineArgumentProvider)
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
+
+// Shared release destination and per-mod previous-version cleanup.
+ext.workspacePublishAlias = 'copyLatestJar'
+ext.workspaceReleaseTask = 'shadowJar'
+tasks.named('check') { dependsOn tasks.named('packagedCheck') }
+// Only present in the author's workspace; a standalone clone builds without it.
+if (file('../build-tools/shared-release-output.gradle').exists()) apply from: '../build-tools/shared-release-output.gradle'
+
+// CurseForge upload: needs the CURSEFORGE_TOKEN env var; without it this is only a dry run.
+// Release type: -PreleaseType=release|beta|alpha (default release, like the existing files).
+// Uploads the shaded jar (with the AAC decoder), never the -unbundled one, and runs the tests and packagedCheck first.
+def changelogFor = { String ver ->
+    def lines = file('changelog-neoforge.md').readLines('UTF-8')
+    def start = lines.findIndexOf { it.startsWith("## ${ver} ") || it.trim() == "## ${ver}" }
+    if (start < 0) throw new GradleException("changelog-neoforge.md has no section for ${ver}; add one before publishing")
+    def end = (start + 1..<lines.size()).find { lines[it].startsWith('## ') } ?: lines.size()
+    return lines.subList(start, end).join(System.lineSeparator()).trim()
+}
+publishMods {
+    file = tasks.named('shadowJar').flatMap { it.archiveFile }
+    displayName = "Etched Hosted Audio ${project.version}"
+    version = project.version.toString()
+    changelog = providers.provider { changelogFor(project.version.toString()) }
+    def releaseType = providers.gradleProperty('releaseType').getOrElse('release')
+    type = releaseType == 'release' ? STABLE : releaseType == 'alpha' ? ALPHA : BETA
+    modLoaders.add('neoforge')
+    dryRun = providers.environmentVariable('CURSEFORGE_TOKEN').getOrNull() == null
+    curseforge {
+        projectId = '1730654'
+        accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+        minecraftVersions.add(project.minecraft_version)
+        javaVersions.add(JavaVersion.VERSION_21)
+        client = true
+        server = false
+        changelogType = 'markdown'
+        requires('etched')
+    }
+}
+tasks.named('publishCurseforge') { dependsOn 'check' }

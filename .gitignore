@@ -1,0 +1,54 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+eclipse
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# runs and logs
+run
+run-*/
+logs/
+*.log
+
+# jars (dependencies are prepared locally with Prepare-Libs.ps1)
+jars
+libs/
+release/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# local settings and secrets - never commit
+.env
+.env.*
+*.env
+local.properties
+gradle-local.properties
+*.secret
+*.token
+
+# local tools, audio and server-specific files
+.audio-tools/
+converted-audio/
+/*.mp3
+/*.wav
+/*.ogg
+operator/
+licensing/
+hosting/windows/Caddyfile.ckorganizedcrime
+
+# Never commit executables
+*.exe
