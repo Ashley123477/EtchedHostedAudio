@@ -36,7 +36,11 @@ jobs:
           Invoke-WebRequest -Uri $uri -OutFile 'build/dependencies/etched.jar'
           $hash = (Get-FileHash 'build/dependencies/etched.jar' -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($hash -ne 'be4fa9704e3621acd55e738d7dd4d9bb229c13d4b82482044f8c3cba58e1f516') { throw 'Unexpected Etched artifact; do not compile against it' }
-          ./Prepare-Libs.ps1 -EtchedJar 'build/dependencies/etched.jar'
+          New-Item -ItemType Directory -Path 'libs' -Force | Out-Null
+          Copy-Item 'build/dependencies/etched.jar' 'libs/etched-5.1.0.jar'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path 'libs/etched-5.1.0.jar'))
+          try { [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry('META-INF/jarjar/jlayer-1.0.3.jar'), (Join-Path (Resolve-Path 'libs') 'jlayer-1.0.3.jar'), $true) } finally { $zip.Dispose() }
 
       # This is needed to be able to run ./gradlew below
       # You can run `git update-index --chmod +x gradlew` then remove this step.

@@ -1,6 +1,6 @@
 # Windows / AMP audio hosting template
 
-Generic public template for separate Windows/AMP HTTPS audio hosting. The service installer and its generated configuration have been checked locally; the operator must install it and verify startup on the actual hosting machine. See [service setup](SERVICE.md). No production AMP installation is modified by the build.
+Generic public template for separate Windows/AMP HTTPS audio hosting. The operator must set it up and verify startup on the actual hosting machine. No production AMP installation is modified by the build.
 
 Caddy can run separately from AMP on the same Windows machine. Use a dedicated audio-only directory outside the AMP panel and Minecraft server files. The directory must contain only audio you have permission to distribute; do not place symlinks or junctions to other directories in it. Directory browsing is not enabled.
 

@@ -33,20 +33,19 @@ Hosted files must provide Content-Length and be at most 100 MiB. The default cac
 
 The cache is stored in `etched-hosted-audio-cache` inside the client instance. Clearing unused files leaves playing audio and active downloads alone. Cached files have opaque names; do not rename them.
 
-See [installation](INSTALL.md), [support](SUPPORT.md), [Windows hosting](hosting/windows/SERVICE.md), [changelog](CHANGELOG.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
+See [installation](INSTALL.md), [support](SUPPORT.md), [Windows hosting](hosting/windows/README.md), [changelog](CHANGELOG.md) and [third-party notices](THIRD-PARTY-NOTICES.md).
 
 ## Build
 
-Use JDK 21 and supply the original Etched 5.1.0 JAR:
+Use JDK 21 and supply the original Etched 5.1.0 JAR. Copy it to `libs/etched-5.1.0.jar`, extract `META-INF/jarjar/jlayer-1.0.3.jar` from it into `libs/`, then run:
 
-```powershell
-.\Prepare-Libs.ps1 -EtchedJar 'C:\path\to\etched-5.1.0.jar'
-.\build.ps1
+```
+./gradlew test build packagedCheck --no-configuration-cache
 ```
 
-The playable artifact is `etchedhostedaudio-1.0.3.jar` in the configured latest-JAR folder. Etched itself is not bundled. Tests use original generated tones. Verification reports are kept under `reports/`.
+The playable artifact is `etchedhostedaudio-1.0.3.jar` in `build/libs`. Etched itself is not bundled. Tests use original generated tones. Verification reports are kept under `reports/`.
 
-Inside the author's workspace, successful `build` runs (including `build.ps1`) also copy the playable JAR to the shared `LATEST BUILT JARS` folder next to the project, keeping only the latest JAR for this mod. A standalone clone skips that step; the JAR is in `build/libs`.
+Inside the author's workspace, successful `build` runs also copy the playable JAR to the shared `LATEST BUILT JARS` folder next to the project, keeping only the latest JAR for this mod. A standalone clone skips that step; the JAR is in `build/libs`.
 
 ## Release licence
 

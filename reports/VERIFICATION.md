@@ -17,7 +17,7 @@ The 1.0.1 client addon prepares album-jukebox replacements before stopping exist
 - The final `test`, `build` and `packagedCheck` tasks passed. The checked `etchedhostedaudio-1.0.1.jar` was copied to `../LATEST BUILT JARS`; release checks verified bundled decoder operation, persistent cache reuse, loader metadata, and exclusion of development smoke classes.
 - A real NeoForge 21.1.262 client with Etched 5.1.0 applied all required mixins. Its sound engine exercised first playback after a blacklisted URL and cached failed future, an injected HTTP 503 replacement failure, successful retry, a delayed replacement superseded by another song, a queued old completion callback, and block-unload cleanup.
 - The client integration uses a synthetic level and generated WAV tones outside audible range. It does not open a saved world or reproduce Billy's exact NPC script. Injected HTTP failures and cancelled preparations produce expected upstream decoder-error log entries.
-- Reproduce the integration with `build.ps1 -GradleTasks @('runClient', '-PplaybackSmoke')`; inspect `run/isolated-playback-client/playback-integration-result.txt` for explicit PASS/FAIL. A successful Gradle client exit alone is insufficient.
+- Reproduce the integration with `./gradlew runClient -PplaybackSmoke --no-configuration-cache`; inspect `run/isolated-playback-client/playback-integration-result.txt` for explicit PASS/FAIL. A successful Gradle client exit alone is insufficient.
 
 The earlier verification below is historical evidence for the original decoder work.
 

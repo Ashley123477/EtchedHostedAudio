@@ -24,7 +24,7 @@ run-*/
 logs/
 *.log
 
-# jars (dependencies are prepared locally with Prepare-Libs.ps1)
+# jars (Etched and jlayer go in libs/ locally)
 jars
 libs/
 release/
@@ -52,3 +52,7 @@ hosting/windows/Caddyfile.ckorganizedcrime
 
 # Never commit executables
 *.exe
+
+# local helper scripts
+*.ps1
+hosting/windows/SERVICE.md

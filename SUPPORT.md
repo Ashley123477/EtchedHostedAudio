@@ -21,4 +21,4 @@ The dedicated Minecraft server does not need this addon. The separate HTTPS host
 
 ## Optional GitHub automation
 
-The workflow intentionally skips until the repository variable `ETCHED_510_URL` is configured with an authorized HTTPS download of the exact original Etched JAR. Its pinned SHA-256 is checked before the dependency is used. The source bundle does not redistribute that JAR. Local builds use `Prepare-Libs.ps1` with your own Etched 5.1.0 file. GitHub automation has not been remotely run because no repository has been created.
+The workflow intentionally skips until the repository variable `ETCHED_510_URL` is configured with an authorized HTTPS download of the exact original Etched JAR. Its pinned SHA-256 is checked before the dependency is used. The source bundle does not redistribute that JAR. Local builds use your own Etched 5.1.0 file (see the README build steps).
