@@ -46,7 +46,3 @@ Use JDK 21 and supply the original Etched 5.1.0 JAR. Copy it to `libs/etched-5.1
 The playable artifact is `etchedhostedaudio-1.0.3.jar` in `build/libs`. Etched itself is not bundled. Tests use original generated tones.
 
 Inside the author's workspace, successful `build` runs also copy the playable JAR to the shared `LATEST BUILT JARS` folder next to the project, keeping only the latest JAR for this mod. A standalone clone skips that step; the JAR is in `build/libs`.
-
-## Release licence
-
-Closed-source ARR publication is pending resolution of Etched's GPL integration and bundled decoder obligations. The current build retains its existing licence and notices; it is not an ARR release. See [licensing notes](licensing/RELEASE-LICENSING.md).

@@ -1,7 +1,5 @@
 # CurseForge listing
 
-**Publication status:** current build is 1.0.3. ARR licensing is unresolved; do not upload this build as ARR. See `licensing/RELEASE-LICENSING.md`.
-
 ## Summary
 
 Play hosted audio through Etched and cache it locally for future playback.
