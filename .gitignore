@@ -56,3 +56,4 @@ hosting/windows/Caddyfile.ckorganizedcrime
 # local helper scripts
 *.ps1
 hosting/windows/SERVICE.md
+reports/
